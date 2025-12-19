@@ -1,0 +1,30 @@
+config:
+  target: 'https://api.marketstack.com/v2/eod?access_key=8e42425fcefd940813458e43a0506bc4&symbols=MSFT'
+  phases:
+    - duration: 1
+      arrivalRate: 2
+  payload:
+    - path: "market.csv"
+      fields: 
+        - keyword1
+        - keyword2
+
+  plugins:
+    ensure:
+      thresholds:
+        - http.response_time.min: 676
+        - http.response_time.4xx.p99: 672
+      conditions:
+        - expression: http.responses == 4
+scenarios:
+  - name: Get ve Post istegi
+    flow:
+      - get:
+          url: '{{ target }}get?param1={{ keyword1 }}'
+      - post:
+          url: "{{ target }}post?param2={{ keyword2 }}"
+          json:
+            uruntipi: "{{ keyword1 }}"
+            kategori: "{{ keyword2 }}"
+      - log: "ilk: {{ keyword1 }}"
+      - log: "ikinci: {{ keyword2 }}"
